@@ -1,0 +1,151 @@
+{| class="wikitable" style="width:100%; text-align:left;"
+|+ AEONIS LLM ASSISTANT ARCHITECTURE
+|-
+! colspan="2" | COMPONENT
+! DESCRIPTION
+|-
+| rowspan="5" | '''Commands (Brigadier)'''
+| /ai llm spawn
+| Opens LLM configuration GUI
+|-
+| /ai llm despawn
+| Removes Aeonis fake player
+|-
+| /ai llm follow <p>
+| Assigns FOLLOW task
+|-
+| /ai llm walkTo <pos>
+| Assigns NAVIGATION task
+|-
+| /ai llm build <preset>
+| Assigns STRUCTURE BUILD task
+|-
+| colspan="2" | '''Networking (Fabric API)'''
+| Uses validated packets and abstraction layers
+|-
+| rowspan="4" | Client → Server
+| LlmConfigSubmitPayload
+| Sends provider, model, and API key securely
+|-
+| LlmTestConnectionPayload
+| Sends test connection request
+|-
+| LlmSpawnBotPayload
+| Sends spawn request for fake player
+|-
+| LlmTaskPayload
+| Sends follow/walk/build/stop commands
+|-
+| rowspan="3" | Server → Client
+| LlmConfigResponsePayload
+| Returns test results and status
+|-
+| LlmOpenGuiPayload
+| Triggers config screen open
+|-
+| LlmStatusUpdatePayload
+| Sends assistant bot status updates
+|-
+| colspan="2" | '''GUI (Client Screen)'''
+| '''AeonisLlmConfigScreen''' provides selection controls
+|-
+| rowspan="4" | GUI Elements
+| Provider Radio Buttons
+| OpenAI / Gemini / OpenRouter
+|-
+| Model Selector
+| Dropdown + optional custom model text input
+|-
+| API Key Input
+| Masked text field (never returned after save)
+|-
+| Sliders
+| Temperature and Max Tokens control
+|-
+| colspan="2" | Buttons
+| Save / Spawn / Test Connection / Cancel
+|-
+| colspan="2" | '''Server-Side Storage'''
+| Managed by '''LlmConfigStorage'''
+|-
+| rowspan="3" | Storage Rules
+| Location
+| <world>/aeonis/llm_config.json
+|-
+| API Key Handling
+| Encrypted or hashed; raw key never logged
+|-
+| Permissions
+| OP level 2+ required for config changes
+|-
+| colspan="2" | '''Fake Player'''
+| '''AeonisAssistant''' acts as offline helper
+|-
+| rowspan="3" | Fake Player Properties
+| Name
+| "Aeonis"
+|-
+| World Presence
+| Spawned in the same world as command caller
+|-
+| Tick System
+| Runs each server tick without networking dependency
+|-
+| colspan="2" | '''AI Brain (State Machine)'''
+| Controlled by '''AeonisBrain'''
+|-
+| rowspan="4" | States
+| IDLE
+| Default standby mode
+|-
+| FOLLOWING
+| Trails a selected player
+|-
+| NAVIGATING
+| Pathfinds to coordinates or player position
+|-
+| BUILDING
+| Places blocks from structure blueprint
+|-
+| rowspan="4" | Actions
+| navigate(pos)
+| Uses server pathfinding
+|-
+| lookAt(entity/pos)
+| Rotates view toward target
+|-
+| placeBlock(pos, block)
+| Block placement with rate limiting
+|-
+| chat(message)
+| Sends chat output as "Aeonis"
+|-
+| colspan="2" | '''Safety Limiter'''
+| Protects world from chaos unless allowed
+|-
+| rowspan="3" | Limits
+| Max Blocks/Minute
+| Prevents spam building
+|-
+| Max Edit Radius
+| Restricts area the bot can modify
+|-
+| Grief Protection
+| Enabled by default
+|-
+| colspan="2" | '''LLM Providers (Async HTTP)'''
+| Uses '''LlmProvider''' interface
+|-
+| rowspan="3" | Providers
+| OpenAiProvider
+| Connects to api.openai.com
+|-
+| GeminiProvider
+| Connects to generativelanguage.googleapis.com
+|-
+| OpenRouterProvider
+| Connects to openrouter.ai
+|-
+| colspan="2" | HTTP Stack
+| Uses java.net.http.HttpClient + CompletableFuture for async calls
+|} 
